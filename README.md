@@ -1,2 +1,2 @@
-# Final-Project-Data
-final delivirable for data analytics project
+# Final-Deliverable
+We used the USDA Economic Research Service's 2023 Fruit and Vegetable Prices data, which has 62 fruit products sold as fresh, canned, dried, frozen, or juice. We compared the average price per cup equivalent across forms and found that canned is the most expensive on average, but the price per cup doesn't change drastically by form. The data is in the Data folder, and the full analysis is in the R Markdown report in the Project folder.
