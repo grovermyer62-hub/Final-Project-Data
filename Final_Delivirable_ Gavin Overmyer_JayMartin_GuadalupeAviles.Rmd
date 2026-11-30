@@ -1,0 +1,109 @@
+
+---
+title: "Fruit Prices"
+output: html_document
+date: "2026-11-17"
+---
+ 
+```{r setup, include=FALSE}
+library(tidyverse)
+library(plotly)
+ 
+# fruit-prices-2023.csv must be in the same folder as this .Rmd file
+fruit <- read_csv("fruit-prices-2023.csv")
+```
+## Summary
+Used the ERS fruits data set. This presentation is focused on just the fruits average price per edible cup. We look at the average price per cup, per form in a bar chart. The price of fruit is shown as an interactive scatterplot.
+
+## Purpose
+By analyzing the fruit pricing data from 2023 to determine how form of a fruit affects average price and identify the least to most expensive fruits in the data set. By form we refer to Juice, Fresh, Dried, Frozen, Canned forms of fruit being sold.  
+
+The goal of the project is to find out:
+
+How does the form of the fruit affect the average price per cup?
+
+What is the comparison of fruit by price per cup?
+
+## Data
+The dimensions of the data is [62,8] 
+
+Variable of interest: Form & average prices 
+
+Code summary: So, for the bar chart that is coming up, we had to make a new dataset with just the form and the mean price per cup for each form. Then for the scatterplot, all I did to make it interactive was use Plotly in the code.
+
+Data was in a csv file which then needed to get cleaned up. We averaged and did joins in order to clean up. There was no missing data values.
+
+## Exploratory Data Analysis
+ 
+Price per cup equivalent is used so every form is compared in the same unit.
+ 
+```{r bar-chart}
+form_summary <- fruit %>%
+  group_by(Form) %>%
+  summarise(
+    mean_price = mean(AveragePricePerCupEquivalent),
+    n = n()
+  ) %>%
+  mutate(Form = fct_reorder(Form, mean_price))   # sort bars low -> high
+ 
+ggplot(form_summary, aes(x = Form, y = mean_price, fill = Form)) +
+  geom_col(width = 0.7, show.legend = FALSE) +
+  geom_text(aes(label = scales::dollar(mean_price, accuracy = 0.01)),
+            vjust = -0.5, size = 4) +
+  scale_y_continuous(
+    labels = scales::dollar_format(),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Average Price per Cup Equivalent by Fruit Form (2023)",
+    x = "Form of fruit",
+    y = "Average price per cup equivalent"
+  ) +
+  theme_minimal(base_size = 13)
+```
+
+ 
+```{r interactive-scatter}
+p <- fruit %>%
+  mutate(
+    # Sort forms from cheapest to most expensive on average
+    Form = fct_reorder(Form, AveragePricePerCupEquivalent, .fun = mean),
+    # This text is what shows up when you hover over a dot
+    hover = paste0(
+      "<b>", Fruit, "</b>",
+      "<br>Form: ", Form,
+      "<br>Price per cup: ", scales::dollar(AveragePricePerCupEquivalent, accuracy = 0.01),
+      "<br>Retail price: ", scales::dollar(AverageRetailPrice, accuracy = 0.01),
+      " ", AverageRetailPriceUnitOfMeasure
+    )
+  ) %>%
+  ggplot(aes(x = Form, y = AveragePricePerCupEquivalent,
+             color = Form, text = hover)) +
+  geom_point(size = 3, alpha = 0.8,
+             position = position_jitter(width = 0.15, height = 0, seed = 42)) +
+  scale_y_continuous(labels = scales::dollar_format()) +
+  scale_color_brewer(palette = "Set2") +
+  labs(title = "Price per Cup of Fruit by Form (2023)",
+       x = NULL, y = "Price per cup equivalent") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "none")
+ 
+ggplotly(p, tooltip = "text")
+```
+
+
+Is canned the most expensive form for every fruit? No. To compare forms of the same fruit, names like "Peaches, in juice" and "Peaches, in syrup or water" were grouped as one fruit and their prices averaged. Of the 6 fruits sold canned and in at least one other form, canned is the most expensive for 4 (apples, cherries, peaches, and pears). For apricots fresh is more expensive, and for pineapple dried is more expensive.
+
+## Results
+so in this we used a method of grouping and graphing different columns to see what the prices were like for different questions.
+the method was used since we didnt need all the data that was given to us so we picked out certain values and columns.
+
+our findings were that canned fruit was the most expensive on average for form and that the price per cup does not drastically change by form.
+
+## Conclusion
+We were able to answer our questions
+
+For future work we can look into the vegetables data set and then ask similar comparative analysis questions on its own and then added with the fruit data
+
+We used a bar chart & an interactive scatterplot
+
